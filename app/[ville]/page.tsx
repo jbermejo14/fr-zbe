@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AdSlot } from '@/components/AdSlot';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { CityFaq } from '@/components/CityFaq';
+import { CritairIndexLink } from '@/components/CritairIndexLink';
 import { CityMiniMap } from '@/components/CityMiniMap';
 import { CityRulesCard } from '@/components/CityRulesCard';
 import { CritairSummaryTable } from '@/components/CritairSummaryTable';
@@ -93,6 +94,8 @@ export default async function CityPage({ params }: CityPageProps) {
           <h2 id="faq-title" className="text-lg font-bold text-fg">Questions fréquentes</h2>
           <CityFaq entries={faq} />
         </section>
+
+        <CritairIndexLink />
 
         <ReseauLiens cle={villeReseauKey(city.slug)} />
 

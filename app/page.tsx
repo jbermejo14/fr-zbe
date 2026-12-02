@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AdSlot } from '@/components/AdSlot';
+import { CritairIndexLink } from '@/components/CritairIndexLink';
 import { SampleDataNotice } from '@/components/SampleDataNotice';
 import { ZfeDashboard } from '@/components/ZfeDashboard';
 import { SEO_CURRENT_YEAR, seoSocialImages, truncateMetaDescription } from '@/lib/seo';
@@ -48,6 +49,7 @@ export default function HomePage() {
       </h1>
       <SampleDataNotice />
       <ZfeDashboard />
+      <CritairIndexLink />
       <AdSlot />
     </div>
   );
