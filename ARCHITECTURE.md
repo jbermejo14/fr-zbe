@@ -389,3 +389,34 @@ Criterio de aceptación: pruebas de `summaryRows` (Grand Paris de ejemplo: '2' a
 2. Ejecutar `npm test`: la prueba de C3 que exige un área vigente por ciudad falla si un SIREN de `data/zfe-cities.json` no coincide con los ids oficiales. Corregir el SIREN, no la prueba.
 3. Poner `AIRES_DATA_IS_SAMPLE = false` en `lib/zfe-source.ts`. Mientras sea `true`, la portada y las páginas de ciudad llevan `noindex, follow` (`sampleDataRobots`); al ponerlo a `false` desaparece el noindex y las páginas pasan a ser indexables. Antes de hacerlo, revisar los textos generados (FAQ, descriptions de `lib/city-page.ts`) contra los datos oficiales.
 4. Revisar en pantalla las 10 fichas contra el sitio oficial de cada ZFE.
+
+## Páginas « Quelle Crit'Air pour ma voiture ? » (2/12/2026)
+
+Objetivo: captar las búsquedas « crit air voiture diesel 2012 », « vignette crit air essence 2008 » con páginas útiles: la vignette que corresponde y dónde puede circular el coche hoy, en las 10 ZFE.
+
+Qué hace y qué no: solo turismos (`vehicleType: 'car'`) de gasolina y diésel por año de primera matriculación, de 1997 al año de compilación. Nada de utilitarios, motos, normas Euro ni otros países.
+
+Rutas (estáticas, `dynamicParams = false`):
+
+- `/fr/zfe/crit-air`: índice. h1 « Quelle vignette Crit'Air pour ma voiture ? », explicación breve de las clases, dos tablas (essence, diesel) año → Crit'Air enlazando a cada página, enlace al calculador de la portada.
+- `/fr/zfe/crit-air/voiture-<essence|diesel>-<año>`: una página por combinación. Debe ganar a `app/[ville]` (carpeta estática `app/crit-air/`); ninguna ciudad puede llamarse `crit-air` (prueba).
+
+Módulo `lib/critair-pages.ts` (funciones puras, probadas):
+
+```ts
+export type Carburant = 'essence' | 'diesel';
+export const CRITAIR_PAGE_PREMIERE_ANNEE = 1997;
+export interface CritairPage { carburant: Carburant; annee: number; slug: string } // slug « voiture-diesel-2012 »
+export function critairPages(anneeCourante: number): CritairPage[];          // todas, orden carburant y año
+export function parseCritairSlug(slug: string): CritairPage | null;          // inversa; null si no válida
+export function critairPourPage(page: CritairPage, anneeCourante: number): CritairResult; // usa computeCritair (no duplica reglas)
+export function accesZfe(critair: CritairClass, areas: readonly ZfeArea[], isoDate: string): CityAccess[]; // envoltorio de evaluateCities(critair, "car", areas, isoDate): las áreas se leen en el servidor como en app/[ville] (lib/zfe-areas-server.ts)
+```
+
+Contenido de cada página: breadcrumbs (Accueil › Crit'Air › Voiture diesel 2012), h1 « Crit'Air voiture diesel 2012 : vignette {n} », `CritairBadge` grande, `ruleLabel` y `borderlineNote` si existe (año frontera: decir que depende de la norma Euro de la carte grise), tabla de las 10 ZFE con estado hoy (Autorisé / Interdit / Pas de restriction) y, si la hay, la próxima etapa con su fecha (`upcomingAreas`), enlaces al año anterior y siguiente y al otro carburante del mismo año, enlace a cada ficha de ciudad. « Règles en vigueur au {fecha de compilación} » como en las ciudades. 1 `AdSlot` como mucho. JSON-LD `BreadcrumbList`.
+
+SEO (`lib/seo.ts`): título ≤ 65 « Crit'Air voiture diesel 2012 : vignette 2 et ZFE | Ododex » (con variantes más cortas), descripción 120–160 única por página; canonical; imagen OG existente. `app/sitemap.ts` añade el índice y todas las páginas.
+
+Enlazado: la portada y cada ficha de ciudad enlazan al índice « Quelle Crit'Air pour ma voiture ? ».
+
+Aceptación: pruebas de `critairPages` (número = 2 × (año actual − 1996), slugs únicos), `parseCritairSlug` (válidos, año fuera de rango, carburante desconocido), coherencia con `computeCritair` (diesel 2012 = 2, essence 2008 = 1, essence 2005 = 2 o la que dé la regla vigente del módulo; comprueba contra `lib/critair.ts`, no contra memoria), `accesZfe` con reglas de ejemplo, títulos y descripciones en bornes y únicos, ninguna ciudad con slug `crit-air`. `npm test` y `npx tsc --noEmit -p .` verdes.
