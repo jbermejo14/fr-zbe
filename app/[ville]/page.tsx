@@ -6,9 +6,11 @@ import { CityFaq } from '@/components/CityFaq';
 import { CityMiniMap } from '@/components/CityMiniMap';
 import { CityRulesCard } from '@/components/CityRulesCard';
 import { CritairSummaryTable } from '@/components/CritairSummaryTable';
+import { ReseauLiens } from '@/components/ReseauLiens';
 import { OtherCities } from '@/components/OtherCities';
 import { SampleDataNotice } from '@/components/SampleDataNotice';
 import { cityFaq, cityMetadata } from '@/lib/city-page';
+import { villeReseauKey } from '@/lib/reseau';
 import { seoSocialImages } from '@/lib/seo';
 import { formatIsoDateFr, todayIsoInParis } from '@/lib/format-date';
 import { SITE_NAME, absoluteUrl } from '@/lib/site';
@@ -91,6 +93,8 @@ export default async function CityPage({ params }: CityPageProps) {
           <h2 id="faq-title" className="text-lg font-bold text-fg">Questions fréquentes</h2>
           <CityFaq entries={faq} />
         </section>
+
+        <ReseauLiens cle={villeReseauKey(city.slug)} />
 
         <section aria-labelledby="others-title" className="min-w-0 space-y-3">
           <h2 id="others-title" className="text-lg font-bold text-fg">Les autres ZFE</h2>

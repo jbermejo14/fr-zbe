@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { FooterReseau } from '@/components/FooterReseau';
 import { SITE_NAME } from '@/lib/site';
 import { ConsentSettingsButton } from '@/components/ConsentSettingsButton';
 
@@ -38,6 +39,7 @@ export function Footer({ showConsent = false }: FooterProps) {
           <Link href="/cookies">Cookies</Link>
           {showConsent && <ConsentSettingsButton />}
         </nav>
+        <FooterReseau />
       </div>
     </footer>
   );
